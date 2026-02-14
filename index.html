@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #ffe4e1; /* רקע ורדרד נעים */
+            background-image: radial-gradient(circle, #ffcad4 10%, transparent 10%), radial-gradient(circle, #ffcad4 10%, transparent 10%);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            overflow: hidden; /* מונע גלילה כשהכפתור בורח */
+        }
+
+        #container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(214, 51, 132, 0.2);
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+            border: 3px solid #fff0f3;
+        }
+
+        h1 { 
+            color: #d63384; 
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 80px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn { 
+            background: linear-gradient(45deg, #ff4d6d, #ff8fa3);
+            color: white; 
+        }
+        
+        #yesBtn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(255, 77, 109, 0.4); }
+
+        #noBtn {
+            background-color: #6c757d;
+            color: white;
+            position: absolute; /* קריטי כדי שיוכל לזוז בחופשיות */
+        }
+
+        #success { display: none; }
+        
+        /* עיצוב לתמונה המתחלפת */
+        #slideshow-container {
+            margin-top: 20px;
+            position: relative;
+            width: 100%;
+            height: 300px; /* גובה קבוע כדי שהתיבה לא תקפוץ */
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid #ff4d6d;
+            box-shadow: 0 5px 15px rgba(214, 51, 132, 0.3);
+        }
+
+        #slideshow-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* דואג שהתמונה תמלא את המסגרת בלי להתעוות */
+            transition: opacity 0.5s ease-in-out; /* אפקט מעבר חלק */
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <div id="question-side">
+        <h1 id="mainTitle">Will you be my Valentine? ❤️</h1>
+        <p style="color: #888; font-size: 0.9rem;">(יש רק תשובה אחת נכונה...)</p>
+        <div class="buttons">
+            <button id="yesBtn" onclick="celebrate()">Yes</button>
+            
+            <div style="position: relative; width: 100px; height: 50px;">
+                <button id="noBtn" onmouseover="moveButton()" ontouchstart="moveButton()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="success">
+        <h1>אוהבת אותך!!!!</h1>
+        <p>ידעתי שתבחר נכון 😉</p>
+        
+        <div id="slideshow-container">
+            <img id="slideshow-img" src="us1.jpeg" alt="Us together">
+        </div>
+    </div>
+</div>
+
+<script>
+    const noBtn = document.getElementById('noBtn');
+    const questionSide = document.getElementById('question-side');
+    const successSide = document.getElementById('success');
+    const slideImg = document.getElementById('slideshow-img');
+
+    // --- רשימת התמונות שלך ---
+    // כאן את משנה את שמות הקבצים אם צריך
+    const images = [
+        'us1.jpeg',
+        'us2.jpeg',
+        'us3.jpeg',
+        'us4.jpeg'
+    ];
+    
+    let currentIndex = 0; // משתנה שעוקב אחרי איזו תמונה מוצגת עכשיו
+
+    // פונקציה שגורמת לכפתור ה-"לא" לברוח
+    function moveButton() {
+        // חישוב גבולות המסך כדי שהכפתור לא יצא מהטווח הנראה
+        const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 50);
+        const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+        
+        // שימוש ב-fixed כדי שיתייחס לכל המסך ולא רק לקופסה
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = x + 'px';
+        noBtn.style.top = y + 'px';
+    }
+
+    // פונקציה שמחליפה את התמונה
+    function changeImage() {
+        // מעבר לתמונה הבאה ברשימה
+        currentIndex = (currentIndex + 1) % images.length;
+        // עדכון ה-src של התמונה
+        slideImg.src = images[currentIndex];
+    }
+
+    // פונקציה שמופעלת בלחיצה על "כן"
+    function celebrate() {
+        questionSide.style.display = 'none';
+        successSide.style.display = 'block';
+        
+        // התחלת החלפת התמונות כל 2.5 שניות (2500 מילישניות)
+        setInterval(changeImage, 2500); 
+    }
+</script>
+
+</body>
+</html>
